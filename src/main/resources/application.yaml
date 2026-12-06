@@ -1,6 +1,6 @@
 spring:
   application:
-    name: helpdesk
+    name: spabooking
   jpa:
     open-in-view: false
     hibernate:

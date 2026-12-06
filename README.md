@@ -1,4 +1,4 @@
-# HelpDesk AI
+# SpaBooking AI
 
 A support-client-request backend built with Spring Boot. Users create requests, agents handle them, and AI is used to categorize requests, set their priority and suggest answers from a knowledge base.
 
@@ -38,7 +38,7 @@ Spring Boot starts the PostgreSQL container from `compose.yaml` automatically, a
 
 Health check: http://localhost:8080/actuator/health
 
-The database is available on `localhost:5433` (database, user and password: `helpdesk`). These are local development credentials only.
+The database is available on `localhost:5433` (database, user and password: `spabooking`). These are local development credentials only.
 
 Test data for performance checks: scripts/sql/seed-test-requests.sql
 

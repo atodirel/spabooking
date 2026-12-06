@@ -6,7 +6,7 @@
 --   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 --
 -- Run from the project root:
---   docker exec -i helpdesk-postgres-1 psql -U helpdesk -d helpdesk < scripts/sql/seed-test-requests.sql
+--   docker exec -i spabooking-postgres-1 psql -U spabooking -d spabooking < scripts/sql/seed-test-requests.sql
 --
 -- Remove the test data:
 --   DELETE FROM client requests WHERE title LIKE 'Test client request %';

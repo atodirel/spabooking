@@ -1,0 +1,69 @@
+package com.atodirel.spabooking.controller;
+
+import com.atodirel.spabooking.dto.*;
+import com.atodirel.spabooking.model.Priority;
+import com.atodirel.spabooking.model.RequestStatus;
+import com.atodirel.spabooking.service.ClientRequestService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.UUID;
+
+/**
+ * @author atodirel
+ * @since 12/1/2026
+ */
+@RestController
+@RequestMapping("/api/client-requests")
+@RequiredArgsConstructor
+public class ClientRequestController {
+
+    private final ClientRequestService clientRequestService;
+
+    @GetMapping("/{id}")
+    public RequestResponse getById(@PathVariable UUID id) {
+        return clientRequestService.getById(id);
+    }
+
+    @PostMapping
+    public ResponseEntity<RequestResponse> createClientRequest(@Valid @RequestBody CreateRequestDto request) {
+        RequestResponse createdRequestResponse = clientRequestService.create(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(createdRequestResponse.id())
+                .toUri();
+        return ResponseEntity.created(location).body(createdRequestResponse);
+    }
+
+    @PatchMapping("/{id}")
+    public RequestResponse updateClientRequest(@PathVariable UUID id, @Valid @RequestBody UpdateRequestDto updateRequest) {
+        return clientRequestService.update(id, updateRequest);
+    }
+
+    @PatchMapping("/{id}/status")
+    public RequestResponse updateClientRequestStatus(@PathVariable UUID id, @Valid @RequestBody UpdateRequestStatusDto updateRequest) {
+        return clientRequestService.changeStatus(id, updateRequest.status());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteClientRequest(@PathVariable UUID id) {
+        clientRequestService.delete(id);
+    }
+
+    @GetMapping
+    public PageResponse<RequestResponse> search(
+            @RequestParam(required = false) RequestStatus status,
+            @RequestParam(required = false) Priority priority,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return clientRequestService.search(status, priority, pageable);
+    }
+}
