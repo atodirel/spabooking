@@ -1,6 +1,6 @@
 # SpaBooking AI
 
-A support-client-request backend built with Spring Boot. Users create requests, agents handle them, and AI is used to categorize requests, set their priority and suggest answers from a knowledge base.
+A booking backend for a spa salon, built with Spring Boot. Clients book treatments with available staff, the system prevents double bookings, and an AI receptionist answers client messages in Romanian, Russian and English, suggesting free time slots.
 
 > **Status:** work in progress. Built as a learning and portfolio project.
 
