@@ -7,6 +7,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -39,6 +41,15 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @ManyToMany
+    @JoinTable(
+            name = "staff_treatments",
+            joinColumns = @JoinColumn(name = "staff_id"),
+            inverseJoinColumns = @JoinColumn(name = "treatment_id"))
+    private Set<Treatment> treatments = new HashSet<>();
+
+    private String phone;
+
     @Setter
     @Column(nullable = false)
     private boolean active = true;
@@ -67,5 +78,9 @@ public class User {
                 ", active=" + active +
                 ", createdAt=" + createdAt +
                 '}';
+    }
+
+    public void addTreatment(Treatment treatment) {
+        treatments.add(treatment);
     }
 }

@@ -1,13 +1,21 @@
 package com.atodirel.spabooking.config;
 
 import com.atodirel.spabooking.model.Role;
+import com.atodirel.spabooking.model.StaffWorkingHours;
+import com.atodirel.spabooking.model.Treatment;
 import com.atodirel.spabooking.model.User;
+import com.atodirel.spabooking.repository.StaffWorkingHoursRepository;
+import com.atodirel.spabooking.repository.TreatmentRepository;
 import com.atodirel.spabooking.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
+import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.EnumSet;
 import java.util.List;
 
 
@@ -20,15 +28,29 @@ import java.util.List;
 public class DevDataConfig {
 
     @Bean
-    CommandLineRunner seedUsers(UserRepository userRepository) {
+    CommandLineRunner seedDevData(UserRepository userRepository,
+                                  TreatmentRepository treatmentRepository,
+                                  StaffWorkingHoursRepository workingHoursRepository) {
         return args -> {
             if (userRepository.count() > 0) {
                 return;
             }
-            userRepository.saveAll(List.of(
-                    new User("Dev Client", "client@spasalon.local", "not-a-real-hash", Role.CLIENT),
-                    new User("Dev Staff", "staff@spasalon.local", "not-a-real-hash", Role.STAFF)
+
+            List<Treatment> treatments = treatmentRepository.saveAll(List.of(
+                    new Treatment("Massage", "Classic massage", 60, new BigDecimal("100.00")),
+                    new Treatment("Facial", "Classic facial", 45, new BigDecimal("80.00")),
+                    new Treatment("Manicure", "Classic manicure", 30, new BigDecimal("50.00"))
             ));
+
+            User client = new User("Dev Client", "client@spasalon.local", "not-a-real-hash", Role.CLIENT);
+            User staff = new User("Dev Staff", "staff@spasalon.local", "not-a-real-hash", Role.STAFF);
+            treatments.forEach(staff::addTreatment);
+            userRepository.saveAll(List.of(client, staff));
+
+            for (DayOfWeek day : EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)) {
+                workingHoursRepository.save(
+                        new StaffWorkingHours(staff, LocalTime.of(9, 0), LocalTime.of(17, 0), day));
+            }
         };
     }
 }
