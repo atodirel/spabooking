@@ -1,3 +1,5 @@
+salon:
+  time-zone: Europe/Chisinau
 spring:
   application:
     name: spabooking

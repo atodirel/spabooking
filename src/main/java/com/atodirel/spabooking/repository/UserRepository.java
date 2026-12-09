@@ -10,4 +10,6 @@ import java.util.UUID;
  * @since 11/30/2026
  */
 public interface UserRepository extends JpaRepository<User, UUID> {
+
+    boolean existsByIdAndTreatments_Id(UUID staffId, UUID treatmentId);
 }
