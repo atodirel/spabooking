@@ -1,3 +1,7 @@
+server:
+  port: 8081
+salon:
+  time-zone: Europe/Chisinau
 spring:
   application:
     name: spabooking

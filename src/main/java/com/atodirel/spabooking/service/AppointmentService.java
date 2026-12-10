@@ -1,0 +1,109 @@
+package com.atodirel.spabooking.service;
+
+import com.atodirel.spabooking.config.SalonProperties;
+import com.atodirel.spabooking.dto.AppointmentResponse;
+import com.atodirel.spabooking.dto.CreateAppointmentRequest;
+import com.atodirel.spabooking.exception.BusinessRuleException;
+import com.atodirel.spabooking.exception.ResourceNotFoundException;
+import com.atodirel.spabooking.model.*;
+import com.atodirel.spabooking.repository.AppointmentRepository;
+import com.atodirel.spabooking.repository.StaffWorkingHoursRepository;
+import com.atodirel.spabooking.repository.TreatmentRepository;
+import com.atodirel.spabooking.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.*;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * @author atodirel
+ * @since 12/9/2026
+ */
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class AppointmentService {
+
+    private final UserRepository userRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final TreatmentRepository treatmentRepository;
+    private final SalonProperties salonProperties;
+    private final StaffWorkingHoursRepository staffWorkingHoursRepository;
+
+    public AppointmentResponse book(CreateAppointmentRequest request) {
+
+        User client = userRepository.findById(request.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
+
+        User staff = userRepository.findById(request.staffId())
+                .orElseThrow(() -> new ResourceNotFoundException("Staff", request.staffId()));
+
+        Treatment treatment = treatmentRepository.findById(request.treatmentId())
+                .orElseThrow(() -> new ResourceNotFoundException("Treatment", request.treatmentId()));
+
+
+        if (client.getRole() != Role.CLIENT || !client.isActive()) {
+            throw new BusinessRuleException("User with id: " + client.getId() + " is not a client or is inactive");
+        }
+
+        if (staff.getRole() != Role.STAFF || !staff.isActive()) {
+            throw new BusinessRuleException("User with id: " + staff.getId() + " is not a staff or is inactive");
+        }
+
+        if (!treatment.isActive()) {
+            throw new BusinessRuleException("Treatment with id: " + treatment.getId() + " is inactive");
+        }
+
+        Appointment appointment = new Appointment(client, staff, treatment, request.startsAt().toInstant());
+        checkTreatmentAssignedToStaff(staff, treatment);
+        checkWithinWorkingHours(staff, appointment.getStartsAt(), appointment.getEndsAt());
+        checkNoOverlap(staff, appointment.getStartsAt(), appointment.getEndsAt());
+
+        Appointment saved = appointmentRepository.saveAndFlush(appointment);
+        return AppointmentResponse.from(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public AppointmentResponse getAppointmentById(UUID id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment", id));
+        return AppointmentResponse.from(appointment);
+    }
+
+    private void checkTreatmentAssignedToStaff(User staff, Treatment treatment) {
+        if (!userRepository.existsByIdAndTreatments_Id(staff.getId(), treatment.getId())){
+            throw new BusinessRuleException("Staff member with id: " + staff.getId() + " is not assigned to treatment with id: " + treatment.getId());
+        }
+    }
+
+    private void checkWithinWorkingHours(User staff, Instant startsAt, Instant endsAt) {
+        ZoneId zone = salonProperties.timeZone();
+        ZonedDateTime localStart = startsAt.atZone(zone);
+        ZonedDateTime localEnd = endsAt.atZone(zone);
+        DayOfWeek day = localStart.getDayOfWeek();
+
+        if (!localStart.toLocalDate().equals(localEnd.toLocalDate())) {
+            throw new BusinessRuleException("Appointment must start and end on the same day");
+        }
+
+        List<StaffWorkingHours> shifts = staffWorkingHoursRepository.findByStaffAndDayOfWeek(staff, day);
+        LocalTime start = localStart.toLocalTime();
+        LocalTime end = localEnd.toLocalTime();
+
+        boolean fitsInAShift = shifts.stream()
+                .anyMatch(shift -> !start.isBefore(shift.getStartTime())
+                        && !end.isAfter(shift.getEndTime()));
+        if (!fitsInAShift) {
+            throw new BusinessRuleException("Appointment is outside of working hours");
+        }
+    }
+
+    private void checkNoOverlap(User staff, Instant startsAt, Instant endsAt) {
+        if (appointmentRepository.existsOverlapping(staff.getId(), startsAt, endsAt, AppointmentStatus.CANCELLED)) {
+            throw new BusinessRuleException("The staff member already has an appointment at this time");
+        }
+    }
+}
