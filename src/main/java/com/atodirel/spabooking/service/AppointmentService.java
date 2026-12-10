@@ -11,6 +11,7 @@ import com.atodirel.spabooking.repository.StaffWorkingHoursRepository;
 import com.atodirel.spabooking.repository.TreatmentRepository;
 import com.atodirel.spabooking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,8 +63,20 @@ public class AppointmentService {
         checkWithinWorkingHours(staff, appointment.getStartsAt(), appointment.getEndsAt());
         checkNoOverlap(staff, appointment.getStartsAt(), appointment.getEndsAt());
 
-        Appointment saved = appointmentRepository.saveAndFlush(appointment);
-        return AppointmentResponse.from(saved);
+        try {
+            Appointment saved = appointmentRepository.saveAndFlush(appointment);
+            return AppointmentResponse.from(saved);
+        } catch (DataIntegrityViolationException e) {
+            if (isOverlapViolation(e)) {
+                throw new BusinessRuleException("The staff member already has an appointment at this time");
+            }
+            throw e;
+        }
+    }
+
+    private boolean isOverlapViolation(DataIntegrityViolationException e) {
+        return e.getCause() instanceof org.hibernate.exception.ConstraintViolationException cve
+                && "appointments_no_overlap".equals(cve.getConstraintName());
     }
 
     @Transactional(readOnly = true)
