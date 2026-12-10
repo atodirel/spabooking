@@ -1,0 +1,151 @@
+SELECT id, name, role FROM users;
+SELECT id, name, duration_minutes FROM treatments;
+
+INSERT INTO treatments (id, name, description, duration_minutes, price)
+VALUES (gen_random_uuid(), 'Pedicure', 'Not offered by Dev Staff', 45, 60.00)
+RETURNING id;
+
+### Variables
+@baseUrl = http://localhost:8081/api/appointments
+@clientId = 01a257b0-250c-7a56-b97b-16f027ecf03b
+@staffId = 01a257b0-250f-7db4-b7db-afdbd69f51d4
+@massageId = 01a257b0-24fc-7a33-8420-bd49fc4f14f1
+@notOfferedId = c2799832-210b-476e-99a6-2b6967b531a7
+@appointmentId = PASTE-AN-ID-FROM-THE-FIRST-RESPONSE
+
+### 1. Valid: Monday 10:00, massage 60 min → 201
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T10:00:00+02:00"
+}
+
+### 2. Same slot again → 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T10:00:00+02:00"
+}
+
+### 3. Partial overlap, 10:30 → 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T10:30:00+02:00"
+}
+
+### 4. Back-to-back, 11:00 (starts when #1 ends) → 201
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T11:00:00+02:00"
+}
+
+### 5. Ends after working hours, 16:30–17:30 → 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T16:30:00+02:00"
+}
+
+### 6. Starts before working hours, 08:30 → 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T08:30:00+02:00"
+}
+
+### 7. Saturday → 409 (not working)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-19T10:00:00+02:00"
+}
+
+### 8. Treatment not offered by this staff member → 409
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{notOfferedId}}",
+  "startsAt": "2026-12-14T14:00:00+02:00"
+}
+
+### 9. Time in the past → 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2025-01-06T10:00:00+02:00"
+}
+
+### 10. Missing staffId → 400
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T15:00:00+02:00"
+}
+
+### 11. Client used as staff → 409 (wrong role)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{clientId}}",
+  "treatmentId": "{{massageId}}",
+  "startsAt": "2026-12-14T15:00:00+02:00"
+}
+
+### 12. Unknown treatment → 404
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "clientId": "{{clientId}}",
+  "staffId": "{{staffId}}",
+  "treatmentId": "00000000-0000-0000-0000-000000000000",
+  "startsAt": "2026-12-14T15:00:00+02:00"
+}
+
+### 13. Get one → 200
+GET {{baseUrl}}/01a2617d-a273-7e0c-8b6b-00563d71ce7c
+
+### 14. Get unknown → 404
+GET {{baseUrl}}/00000000-0000-0000-0000-000000000000

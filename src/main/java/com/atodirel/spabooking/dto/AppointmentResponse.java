@@ -2,9 +2,6 @@ package com.atodirel.spabooking.dto;
 
 import com.atodirel.spabooking.model.Appointment;
 import com.atodirel.spabooking.model.AppointmentStatus;
-import com.atodirel.spabooking.model.RequestStatus;
-import com.atodirel.spabooking.model.Treatment;
-import org.apache.logging.log4j.CloseableThreadContext;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -16,11 +13,11 @@ import java.util.UUID;
  */
 public record AppointmentResponse(
         UUID id,
-        UserSummary clientSummary,
-        UserSummary staffSummary,
-        Treatment treatementName,
-        Instant startTime,
-        Instant endTime,
+        UserSummary client,
+        UserSummary staff,
+        String treatmentName,
+        Instant startsAt,
+        Instant endsAt,
         AppointmentStatus status,
         BigDecimal price
 ) {
@@ -30,7 +27,7 @@ public record AppointmentResponse(
                 appointment.getId(),
                 UserSummary.from(appointment.getClient()),
                 UserSummary.from(appointment.getStaff()),
-                appointment.getTreatment(),
+                appointment.getTreatment().getName(),
                 appointment.getStartsAt(),
                 appointment.getEndsAt(),
                 appointment.getStatus(),

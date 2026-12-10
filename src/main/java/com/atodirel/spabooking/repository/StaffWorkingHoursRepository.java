@@ -5,7 +5,7 @@ import com.atodirel.spabooking.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.DayOfWeek;
-import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -14,5 +14,5 @@ import java.util.UUID;
  */
 public interface StaffWorkingHoursRepository extends JpaRepository<StaffWorkingHours, UUID> {
 
-    Optional<StaffWorkingHours> findByStaffAndDayOfWeek(User staff, DayOfWeek dayOfWeek);
+    List<StaffWorkingHours> findByStaffAndDayOfWeek(User staff, DayOfWeek dayOfWeek);
 }
