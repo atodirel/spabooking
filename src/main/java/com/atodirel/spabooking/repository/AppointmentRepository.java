@@ -2,7 +2,6 @@ package com.atodirel.spabooking.repository;
 
 import com.atodirel.spabooking.model.Appointment;
 import com.atodirel.spabooking.model.AppointmentStatus;
-import com.atodirel.spabooking.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
