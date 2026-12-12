@@ -11,11 +11,11 @@ import com.atodirel.spabooking.repository.StaffWorkingHoursRepository;
 import com.atodirel.spabooking.repository.TreatmentRepository;
 import com.atodirel.spabooking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.hibernate.exception.ConstraintViolationException;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.SQLException;
 import java.time.*;
 import java.util.List;
 import java.util.UUID;
@@ -67,17 +67,21 @@ public class AppointmentService {
         try {
             Appointment saved = appointmentRepository.saveAndFlush(appointment);
             return AppointmentResponse.from(saved);
-        } catch (DataIntegrityViolationException e) {
-            if (isOverlapViolation(e)) {
+        } catch (DataAccessException e) {
+            if (isBookingConflict(e)) {
                 throw new BusinessRuleException("The staff member already has an appointment at this time");
             }
             throw e;
         }
     }
 
-    private boolean isOverlapViolation(DataIntegrityViolationException e) {
-        return e.getCause() instanceof ConstraintViolationException cve
-                && "appointments_no_overlap".equals(cve.getConstraintName());
+    private static boolean isBookingConflict(DataAccessException e) {
+        if (!(e.getMostSpecificCause() instanceof SQLException sql)) {
+            return false;
+        }
+        String state = sql.getSQLState();
+        return "23P01".equals(state)   // exclusion constraint violated
+                || "40P01".equals(state);  // deadlock: two concurrent inserts checking the same constraint
     }
 
     @Transactional(readOnly = true)
