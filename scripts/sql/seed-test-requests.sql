@@ -11,7 +11,7 @@
 -- Remove the test data:
 --   DELETE FROM client requests WHERE title LIKE 'Test client request %';
 
-INSERT INTO client requests (id, title, description, status, priority, created_by)
+INSERT INTO client_requests (id, title, description, status, priority, created_by)
 SELECT
     gen_random_uuid(),
     'Test client request ' || n,
@@ -26,4 +26,4 @@ SELECT
     (SELECT id FROM users WHERE email = 'client@spasalon.local')
 FROM generate_series(1, 10000) AS n;
 
-ANALYZE client requestas;
+ANALYZE client_requests;

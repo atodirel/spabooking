@@ -21,7 +21,7 @@ Content-Type: application/json
   "clientId": "{{clientId}}",
   "staffId": "{{staffId}}",
   "treatmentId": "{{massageId}}",
-  "startsAt": "2026-12-14T10:00:00+02:00"
+  "startsAt": "2026-12-14T16:00:00+02:00"
 }
 
 ### 2. Same slot again → 409
