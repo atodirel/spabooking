@@ -11,6 +11,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
@@ -30,7 +31,7 @@ public class DevDataConfig {
     @Bean
     CommandLineRunner seedDevData(UserRepository userRepository,
                                   TreatmentRepository treatmentRepository,
-                                  StaffWorkingHoursRepository workingHoursRepository) {
+                                  StaffWorkingHoursRepository workingHoursRepository, PasswordEncoder passwordEncoder) {
         return args -> {
             if (userRepository.count() > 0) {
                 return;
@@ -42,8 +43,8 @@ public class DevDataConfig {
                     new Treatment("Manicure", "Classic manicure", 30, new BigDecimal("50.00"))
             ));
 
-            User client = new User("Dev Client", "client@spasalon.local", "not-a-real-hash", Role.CLIENT);
-            User staff = new User("Dev Staff", "staff@spasalon.local", "not-a-real-hash", Role.STAFF);
+            User client = new User("Dev Client", "client@spasalon.local", passwordEncoder.encode("testPassword"), Role.CLIENT);
+            User staff = new User("Dev Staff", "staff@spasalon.local", passwordEncoder.encode("testStaffPassword"), Role.STAFF);
             treatments.forEach(staff::addTreatment);
             userRepository.saveAll(List.of(client, staff));
 
