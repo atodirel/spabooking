@@ -1,10 +1,3 @@
-SELECT id, name, role FROM users;
-SELECT id, name, duration_minutes FROM treatments;
-
-INSERT INTO treatments (id, name, description, duration_minutes, price)
-VALUES (gen_random_uuid(), 'Pedicure', 'Not offered by Dev Staff', 45, 60.00)
-RETURNING id;
-
 ### Variables
 @baseUrl = http://localhost:8081/api/appointments
 @clientId = 01a27169-e93e-72aa-9b80-1ed7bceababb
