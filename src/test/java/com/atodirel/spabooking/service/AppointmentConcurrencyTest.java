@@ -81,7 +81,7 @@ class AppointmentConcurrencyTest {
         Callable<String> bookTask = () -> {
             startSignal.await();
             try {
-                appointmentService.book(request);
+                appointmentService.book(client.getEmail(), request);
                 return "OK";
             } catch (BusinessRuleException e) {
                 return "Rejected";
@@ -102,7 +102,7 @@ class AppointmentConcurrencyTest {
 
 
     private CreateAppointmentRequest requestAt(Treatment treatment, String localDateTime) {
-        return new CreateAppointmentRequest(client.getId(), staff.getId(), treatment.getId(),
+        return new CreateAppointmentRequest(staff.getId(), treatment.getId(),
                 OffsetDateTime.parse(localDateTime + "+02:00"));
     }
 

@@ -6,6 +6,9 @@ import com.atodirel.spabooking.service.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -24,8 +27,12 @@ public class AppointmentController {
     private final AppointmentService appointmentService;
 
     @PostMapping
-    public ResponseEntity<AppointmentResponse> createAppointment(@Valid @RequestBody CreateAppointmentRequest request) {
-        AppointmentResponse createdRequestResponse = appointmentService.book(request);
+    @PreAuthorize("hasRole('CLIENT')")
+    public ResponseEntity<AppointmentResponse> createAppointment(
+            @Valid @RequestBody CreateAppointmentRequest request,
+            @AuthenticationPrincipal UserDetails principal) {
+
+        AppointmentResponse createdRequestResponse = appointmentService.book(principal.getUsername(),request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(createdRequestResponse.id())

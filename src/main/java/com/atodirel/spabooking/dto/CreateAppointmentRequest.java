@@ -11,7 +11,6 @@ import java.util.UUID;
  * @since 12/9/2026
  */
 public record CreateAppointmentRequest(
-        @NotNull UUID clientId,
         @NotNull UUID staffId,
         @NotNull UUID treatmentId,
         @NotNull @Future OffsetDateTime startsAt) {

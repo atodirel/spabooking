@@ -65,7 +65,7 @@ class AppointmentServiceTest {
     @Test
     void booksAValidAppointment() {
         // 2030-01-07 is a Monday; 10:00 in Chisinau is 08:00 UTC
-        AppointmentResponse response = appointmentService.book(requestAt(massage, "2030-01-07T10:00:00"));
+        AppointmentResponse response = appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T10:00:00"));
 
         assertThat(response.status()).isEqualTo(AppointmentStatus.BOOKED);
         assertThat(response.startsAt()).isEqualTo(Instant.parse("2030-01-07T08:00:00Z"));
@@ -75,21 +75,21 @@ class AppointmentServiceTest {
 
     @Test
     void failsToBookSameSlotTwice() {
-        appointmentService.book(requestAt(massage, "2030-01-07T10:00:00"));
-        assertThatThrownBy(() -> appointmentService.book(requestAt(massage, "2030-01-07T10:00:00")))
+        appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T10:00:00"));
+        assertThatThrownBy(() -> appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T10:00:00")))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("already has an appointment");
     }
 
     private CreateAppointmentRequest requestAt(Treatment treatment, String localDateTime) {
-        return new CreateAppointmentRequest(client.getId(), staff.getId(), treatment.getId(),
+        return new CreateAppointmentRequest(staff.getId(), treatment.getId(),
                 OffsetDateTime.parse(localDateTime + "+02:00"));
     }
 
     @Test
     void allowsBackToBackAppointments() {
-        AppointmentResponse responseFirst = appointmentService.book(requestAt(massage, "2030-01-07T10:00:00"));
-        AppointmentResponse responseSecond = appointmentService.book(requestAt(massage, "2030-01-07T11:00:00"));
+        AppointmentResponse responseFirst = appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T10:00:00"));
+        AppointmentResponse responseSecond = appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T11:00:00"));
 
         assertThat(responseFirst.status()).isEqualTo(AppointmentStatus.BOOKED);
         assertThat(responseSecond.status()).isEqualTo(AppointmentStatus.BOOKED);
@@ -97,37 +97,37 @@ class AppointmentServiceTest {
 
     @Test
     void rejectsAppointmentEndingAfterWorkingHours() {
-        assertThatThrownBy(() -> appointmentService.book(requestAt(massage, "2030-01-07T16:30:00")))
+        assertThatThrownBy(() -> appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T16:30:00")))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("outside of working hours");
     }
 
     @Test
     void rejectsAppointmentStartingBeforeWorkingHours() {
-        assertThatThrownBy(() -> appointmentService.book(requestAt(massage, "2030-01-07T08:30:00")))
+        assertThatThrownBy(() -> appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T08:30:00")))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("outside of working hours");
     }
 
     @Test
     void rejectsAppointmentOnDayOff() {
-        assertThatThrownBy(() -> appointmentService.book(requestAt(massage, "2030-01-12T10:00:00")))
+        assertThatThrownBy(() -> appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-12T10:00:00")))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("outside of working hours");
     }
 
     @Test
     void rejectsTreatmentNotOfferedByStaff() {
-        assertThatThrownBy(() -> appointmentService.book(requestAt(pedicure, "2030-01-07T10:00:00")))
+        assertThatThrownBy(() -> appointmentService.book(client.getEmail(), requestAt(pedicure, "2030-01-07T10:00:00")))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("not assigned to treatment");
     }
 
     @Test
     void rejectsClientBookedAsStaff() {
-        var request = new CreateAppointmentRequest(client.getId(), client.getId(), massage.getId(),
+        var request = new CreateAppointmentRequest(client.getId(), massage.getId(),
                 OffsetDateTime.parse("2030-01-07T10:00:00+02:00"));
-        assertThatThrownBy(() -> appointmentService.book(request))
+        assertThatThrownBy(() -> appointmentService.book(client.getEmail(), request))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("is not a staff");
     }
