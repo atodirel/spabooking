@@ -35,10 +35,10 @@ public class AppointmentService {
     private final SalonProperties salonProperties;
     private final StaffWorkingHoursRepository staffWorkingHoursRepository;
 
-    public AppointmentResponse book(CreateAppointmentRequest request) {
+    public AppointmentResponse book(String clientEmail, CreateAppointmentRequest request) {
 
-        User client = userRepository.findById(request.clientId())
-                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId()));
+        User client = userRepository.findByEmail(clientEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", "email", clientEmail));
 
         User staff = userRepository.findById(request.staffId())
                 .orElseThrow(() -> new ResourceNotFoundException("Staff", request.staffId()));
