@@ -4,6 +4,7 @@ import com.atodirel.spabooking.TestcontainersConfiguration;
 import com.atodirel.spabooking.dto.AppointmentResponse;
 import com.atodirel.spabooking.dto.CreateAppointmentRequest;
 import com.atodirel.spabooking.exception.BusinessRuleException;
+import com.atodirel.spabooking.exception.ResourceNotFoundException;
 import com.atodirel.spabooking.model.*;
 import com.atodirel.spabooking.repository.StaffWorkingHoursRepository;
 import com.atodirel.spabooking.repository.TreatmentRepository;
@@ -44,6 +45,7 @@ class AppointmentServiceTest {
     private StaffWorkingHoursRepository workingHoursRepository;
 
     private User client;
+    private User client2;
     private User staff;
     private Treatment massage;
     private Treatment pedicure;
@@ -54,9 +56,10 @@ class AppointmentServiceTest {
         pedicure = treatmentRepository.save(new Treatment("Pedicure", "Test pedicure", 60, new BigDecimal("150.00")));
 
         client = new User("Test Client", "client@test.local", "not-a-real-hash", Role.CLIENT);
+        client2 = new User("Test Client2", "client2@test.local", "not-a-real-hash", Role.CLIENT);
         staff = new User("Test Staff", "staff@test.local", "not-a-real-hash", Role.STAFF);
         staff.addTreatment(massage);
-        userRepository.saveAll(List.of(client, staff));
+        userRepository.saveAll(List.of(client, client2, staff));
 
         workingHoursRepository.save(
                 new StaffWorkingHours(staff, LocalTime.of(9, 0), LocalTime.of(17, 0), DayOfWeek.MONDAY));
@@ -130,5 +133,21 @@ class AppointmentServiceTest {
         assertThatThrownBy(() -> appointmentService.book(client.getEmail(), request))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("is not a staff");
+    }
+
+    @Test
+    void hidesAppointmentFromOtherClients() {
+        AppointmentResponse booked = appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T10:00:00"));
+        assertThatThrownBy(() -> appointmentService.getAppointmentById(client2.getEmail(), booked.id()))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("not found");
+
+    }
+
+    @Test
+    void showsAppointmentToItsStaffMember() {
+        AppointmentResponse booked = appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T10:00:00"));
+        AppointmentResponse found = appointmentService.getAppointmentById(client.getEmail(), booked.id());
+        assertThat(found.id()).isEqualTo(booked.id());
     }
 }

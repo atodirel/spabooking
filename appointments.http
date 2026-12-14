@@ -4,11 +4,12 @@ RETURNING id;
 
 ### Variables
 @baseUrl = http://localhost:8081/api/appointments
-@clientId = 01a27169-e93e-72aa-9b80-1ed7bceababb
-@staffId = 01a27169-e943-7199-9295-4ec5b00b8558
-@massageId = 01a27169-e75e-7ce3-9571-a246d1aa6b42
-@notOfferedId = 61a65109-af06-4414-a542-6452e104792d
-@appointmentId = PASTE-AN-ID-FROM-THE-FIRST-RESPONSE
+@clientId = 01a27660-14f9-765f-acdc-90d2494c7ff4
+@clientId2 = 01a27660-14fd-7936-84f7-93653d63c4fb
+@staffId = 01a27660-14fd-776c-92c1-46896dea9f4d
+@massageId = 01a27660-11df-7d62-81ff-1fb970c48d91
+@notOfferedId = 1225268f-4d29-45be-841b-9c126988cdc2
+@appointmentId = 01a27660-8c62-738f-92c7-15352c70469c
 
 ### 1. Valid: Monday 10:00, massage 60 min → 201
 POST {{baseUrl}}
@@ -142,7 +143,7 @@ Authorization: Basic client@spasalon.local testPassword
 }
 
 ### 13. Get one appointment → 200
-GET {{baseUrl}}/01a2716e-03bd-71fb-84f1-c08e3a736766
+GET {{baseUrl}}/{{appointmentId}}
 Authorization: Basic client@spasalon.local testPassword
 
 ### 14. Get unknown → 404
@@ -169,3 +170,11 @@ Content-Type: application/json
   "treatmentId": "{{massageId}}",
   "startsAt": "2027-01-04T14:00:00+02:00"
 }
+
+### 17. Get one appointment different user → 404
+GET {{baseUrl}}/{{appointmentId}}
+Authorization: Basic staff@spasalon.local testStaffPassword
+
+### 18. Get one appointment different user → 404
+GET {{baseUrl}}/{{appointmentId}}
+Authorization: Basic client2@spasalon.local testClientPassword
