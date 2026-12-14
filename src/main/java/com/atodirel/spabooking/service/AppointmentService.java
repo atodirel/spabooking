@@ -12,6 +12,8 @@ import com.atodirel.spabooking.repository.TreatmentRepository;
 import com.atodirel.spabooking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,10 +87,17 @@ public class AppointmentService {
     }
 
     @Transactional(readOnly = true)
-    public AppointmentResponse getAppointmentById(UUID id) {
+    public AppointmentResponse getAppointmentById(String userEmail, UUID id) {
         Appointment appointment = appointmentRepository.findById(id)
+                .filter(a -> isParticipant(a, userEmail))
+                // 404, not 403: a 403 would confirm that the appointment exists
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment", id));
         return AppointmentResponse.from(appointment);
+    }
+
+    private static boolean isParticipant(Appointment appointment, String email) {
+        return appointment.getClient().getEmail().equals(email)
+                || appointment.getStaff().getEmail().equals(email);
     }
 
     private void checkTreatmentAssignedToStaff(User staff, Treatment treatment) {

@@ -41,8 +41,10 @@ public class AppointmentController {
     }
 
     @GetMapping("/{id}")
-    public AppointmentResponse getAppointmentById(@PathVariable("id") UUID id) {
-        return appointmentService.getAppointmentById(id);
+    public AppointmentResponse getAppointmentById(
+            @AuthenticationPrincipal UserDetails principal,
+            @PathVariable("id") UUID id) {
+        return appointmentService.getAppointmentById(principal.getUsername(), id);
     }
 
 }

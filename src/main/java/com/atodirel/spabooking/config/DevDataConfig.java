@@ -45,8 +45,9 @@ public class DevDataConfig {
 
             User client = new User("Dev Client", "client@spasalon.local", passwordEncoder.encode("testPassword"), Role.CLIENT);
             User staff = new User("Dev Staff", "staff@spasalon.local", passwordEncoder.encode("testStaffPassword"), Role.STAFF);
+            User client2 = new User("Dev Client 2", "client2@spasalon.local", passwordEncoder.encode("testClientPassword"), Role.CLIENT);
             treatments.forEach(staff::addTreatment);
-            userRepository.saveAll(List.of(client, staff));
+            userRepository.saveAll(List.of(client, staff, client2));
 
             for (DayOfWeek day : EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)) {
                 workingHoursRepository.save(
