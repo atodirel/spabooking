@@ -147,7 +147,7 @@ class AppointmentServiceTest {
     @Test
     void showsAppointmentToItsStaffMember() {
         AppointmentResponse booked = appointmentService.book(client.getEmail(), requestAt(massage, "2030-01-07T10:00:00"));
-        AppointmentResponse found = appointmentService.getAppointmentById(client.getEmail(), booked.id());
+        AppointmentResponse found = appointmentService.getAppointmentById(staff.getEmail(), booked.id());
         assertThat(found.id()).isEqualTo(booked.id());
     }
 }
