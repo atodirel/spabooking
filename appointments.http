@@ -18,8 +18,8 @@ Authorization: Basic client@spasalon.local testPassword
 
 {
   "staffId": "{{staffId}}",
-  "treatmentId": "{{massageId}}",
-  "startsAt": "2027-01-14T16:00:00+02:00"
+  "treatmentId": "01a27660-11e7-7414-830c-0ec2775dbb3e",
+  "startsAt": "2027-01-14T09:00:00+02:00"
 }
 
 ### 2. Same slot again → 409
@@ -177,4 +177,16 @@ Authorization: Basic staff@spasalon.local testStaffPassword
 
 ### 18. Get one appointment different user → 404
 GET {{baseUrl}}/{{appointmentId}}
+Authorization: Basic client2@spasalon.local testClientPassword
+
+### 19. My appointments (client)
+GET {{baseUrl}}
+Authorization: Basic client@spasalon.local testPassword
+
+### 20. My schedule (staff)
+GET {{baseUrl}}
+Authorization: Basic staff@spasalon.local testStaffPassword
+
+### 21. Other client → empty list
+GET {{baseUrl}}
 Authorization: Basic client2@spasalon.local testClientPassword

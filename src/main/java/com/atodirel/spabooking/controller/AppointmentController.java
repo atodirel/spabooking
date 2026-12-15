@@ -2,9 +2,12 @@ package com.atodirel.spabooking.controller;
 
 import com.atodirel.spabooking.dto.AppointmentResponse;
 import com.atodirel.spabooking.dto.CreateAppointmentRequest;
+import com.atodirel.spabooking.dto.PageResponse;
 import com.atodirel.spabooking.service.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -47,4 +50,10 @@ public class AppointmentController {
         return appointmentService.getAppointmentById(principal.getUsername(), id);
     }
 
+    @GetMapping
+    public PageResponse<AppointmentResponse> getMyAppointments(
+            @AuthenticationPrincipal UserDetails principal,
+            @PageableDefault(size = 20, sort = "startsAt") Pageable pageable) {
+        return appointmentService.getMyAppointments(principal.getUsername(), pageable);
+    }
 }

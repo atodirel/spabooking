@@ -16,3 +16,6 @@ spring:
     web:
       pageable:
         max-page-size: 100
+logging:
+  level:
+    org.hibernate.SQL: INFO
