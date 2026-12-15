@@ -3,6 +3,7 @@ package com.atodirel.spabooking.service;
 import com.atodirel.spabooking.config.SalonProperties;
 import com.atodirel.spabooking.dto.AppointmentResponse;
 import com.atodirel.spabooking.dto.CreateAppointmentRequest;
+import com.atodirel.spabooking.dto.PageResponse;
 import com.atodirel.spabooking.exception.BusinessRuleException;
 import com.atodirel.spabooking.exception.ResourceNotFoundException;
 import com.atodirel.spabooking.model.*;
@@ -12,6 +13,8 @@ import com.atodirel.spabooking.repository.TreatmentRepository;
 import com.atodirel.spabooking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -130,5 +133,18 @@ public class AppointmentService {
         if (appointmentRepository.existsOverlapping(staff.getId(), startsAt, endsAt, AppointmentStatus.CANCELLED)) {
             throw new BusinessRuleException("The staff member already has an appointment at this time");
         }
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<AppointmentResponse> getMyAppointments(String email, Pageable pageable) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
+
+        Page<Appointment> page = switch (user.getRole()) {
+            case CLIENT -> appointmentRepository.findByClient_Email(email, pageable);
+            case STAFF -> appointmentRepository.findByStaff_Email(email, pageable);
+            case ADMIN -> Page.empty(pageable);
+        };
+        return PageResponse.from(page.map(AppointmentResponse::from));
     }
 }
