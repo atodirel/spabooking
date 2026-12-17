@@ -19,3 +19,6 @@ spring:
 logging:
   level:
     org.hibernate.SQL: INFO
+jwt:
+  secret: ${JWT_SECRET:dev-only-secret-change-me-it-must-be-32-bytes-or-more}
+  expiration: 1h
