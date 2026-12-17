@@ -1,0 +1,27 @@
+@authUrl = http://localhost:8081/api/auth
+
+### 1. Correct login → 200 with a token
+POST {{authUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "client@spasalon.local",
+  "password": "testPassword"
+}
+
+### 2. Wrong password → should be 401 (probably 500 until you add the handler)
+POST {{authUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "client@spasalon.local",
+  "password": "wrong"
+}
+
+### 3. Missing password → 400 (@NotBlank)
+POST {{authUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "client@spasalon.local"
+}
