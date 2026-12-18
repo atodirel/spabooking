@@ -4,28 +4,37 @@ RETURNING id;
 
 ### Variables
 @baseUrl = http://localhost:8081/api/appointments
-@clientId = 01a27660-14f9-765f-acdc-90d2494c7ff4
-@clientId2 = 01a27660-14fd-7936-84f7-93653d63c4fb
-@staffId = 01a27660-14fd-776c-92c1-46896dea9f4d
-@massageId = 01a27660-11df-7d62-81ff-1fb970c48d91
+@clientId = 01a280d4-77ea-7806-8c1a-c1307281cf09
+@clientId2 = 01a280d4-77ef-730c-9388-c01620c240ad
+@staffId = 01a280d4-77ef-7085-b892-8995490e865b
+@massageId = 01a280d4-7548-7f97-95b9-c8e176119122
 @notOfferedId = 1225268f-4d29-45be-841b-9c126988cdc2
 @appointmentId = 01a27660-8c62-738f-92c7-15352c70469c
+
+
+### 0. Login as client
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{"email": "client@spasalon.local", "password": "testPassword"}
+
+> {% client.global.set("token", response.body.token); %}
 
 ### 1. Valid: Monday 10:00, massage 60 min → 201
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
-  "treatmentId": "01a27660-11e7-7414-830c-0ec2775dbb3e",
+  "treatmentId": "{{massageId}}",
   "startsAt": "2027-01-14T09:00:00+02:00"
 }
 
 ### 2. Same slot again → 409
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -36,7 +45,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 3. Partial overlap, 10:30 → 409
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -47,7 +56,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 4. Back-to-back, 11:00 (starts when #1 ends) → 201
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -58,7 +67,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 5. Ends after working hours, 16:30–17:30 → 409
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -69,7 +78,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 6. Starts before working hours, 08:30 → 409
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -80,7 +89,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 7. Saturday → 409 (not working)
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -91,7 +100,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 8. Treatment not offered by this staff member → 409
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -102,7 +111,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 9. Time in the past → 400
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -113,7 +122,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 10. Missing staffId → 400
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "treatmentId": "{{massageId}}",
@@ -123,7 +132,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 11. Client used as staff → 409 (wrong role)
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{clientId}}",
@@ -134,7 +143,7 @@ Authorization: Basic client@spasalon.local testPassword
 ### 12. Unknown treatment → 404
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 {
   "staffId": "{{staffId}}",
@@ -144,16 +153,16 @@ Authorization: Basic client@spasalon.local testPassword
 
 ### 13. Get one appointment → 200
 GET {{baseUrl}}/{{appointmentId}}
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 ### 14. Get unknown → 404
 GET {{baseUrl}}/00000000-0000-0000-0000-000000000000
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 ### 15. Staff tries to book → 403
 POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Basic staff@spasalon.local testStaffPassword
+Authorization: Bearer {{token}} staff@spasalon.local testStaffPassword
 
 {
   "staffId": "{{staffId}}",
@@ -173,20 +182,20 @@ Content-Type: application/json
 
 ### 17. Get one appointment different user → 404
 GET {{baseUrl}}/{{appointmentId}}
-Authorization: Basic staff@spasalon.local testStaffPassword
+Authorization: Bearer {{token}}
 
 ### 18. Get one appointment different user → 404
 GET {{baseUrl}}/{{appointmentId}}
-Authorization: Basic client2@spasalon.local testClientPassword
+Authorization: Bearer {{token}}
 
 ### 19. My appointments (client)
 GET {{baseUrl}}
-Authorization: Basic client@spasalon.local testPassword
+Authorization: Bearer {{token}}
 
 ### 20. My schedule (staff)
 GET {{baseUrl}}
-Authorization: Basic staff@spasalon.local testStaffPassword
+Authorization: Bearer {{token}}
 
 ### 21. Other client → empty list
 GET {{baseUrl}}
-Authorization: Basic client2@spasalon.local testClientPassword
+Authorization: Bearer {{token}} client2@spasalon.local testClientPassword
