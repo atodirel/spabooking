@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -33,9 +34,9 @@ public class AppointmentController {
     @PreAuthorize("hasRole('CLIENT')")
     public ResponseEntity<AppointmentResponse> createAppointment(
             @Valid @RequestBody CreateAppointmentRequest request,
-            @AuthenticationPrincipal UserDetails principal) {
+            Authentication authentication) {
 
-        AppointmentResponse createdRequestResponse = appointmentService.book(principal.getUsername(),request);
+        AppointmentResponse createdRequestResponse = appointmentService.book(authentication.getName(),request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(createdRequestResponse.id())
@@ -45,15 +46,15 @@ public class AppointmentController {
 
     @GetMapping("/{id}")
     public AppointmentResponse getAppointmentById(
-            @AuthenticationPrincipal UserDetails principal,
+            Authentication authentication,
             @PathVariable("id") UUID id) {
-        return appointmentService.getAppointmentById(principal.getUsername(), id);
+        return appointmentService.getAppointmentById(authentication.getName(), id);
     }
 
     @GetMapping
     public PageResponse<AppointmentResponse> getMyAppointments(
-            @AuthenticationPrincipal UserDetails principal,
+            Authentication authentication,
             @PageableDefault(size = 20, sort = "startsAt") Pageable pageable) {
-        return appointmentService.getMyAppointments(principal.getUsername(), pageable);
+        return appointmentService.getMyAppointments(authentication.getName(), pageable);
     }
 }
