@@ -35,9 +35,9 @@ public class ClientRequestService {
     private final UserRepository userRepository;
     private final ClientRequestRepository clientRequestRepository;
 
-    public RequestResponse create(CreateRequestDto request) {
-        User user = userRepository.findById(request.createdById())
-                .orElseThrow(() -> new ResourceNotFoundException("User", request.createdById()));
+    public RequestResponse create(String clientEmail, CreateRequestDto request) {
+        User user = userRepository.findByEmail(clientEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "email", clientEmail));
 
         ClientRequest clientRequest = new ClientRequest(
                 request.title(),

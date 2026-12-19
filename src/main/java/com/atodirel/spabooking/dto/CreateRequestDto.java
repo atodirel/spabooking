@@ -14,6 +14,5 @@ import java.util.UUID;
 public record CreateRequestDto(
         @NotBlank @Size(max = 255) String title,
         @NotBlank String description,
-        @NotNull Priority priority,
-        @NotNull UUID createdById) {
+        @NotNull Priority priority) {
 }

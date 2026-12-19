@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -34,8 +35,8 @@ public class ClientRequestController {
     }
 
     @PostMapping
-    public ResponseEntity<RequestResponse> createClientRequest(@Valid @RequestBody CreateRequestDto request) {
-        RequestResponse createdRequestResponse = clientRequestService.create(request);
+    public ResponseEntity<RequestResponse> createClientRequest(@Valid @RequestBody CreateRequestDto request, Authentication authentication) {
+        RequestResponse createdRequestResponse = clientRequestService.create(authentication.getName(), request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(createdRequestResponse.id())

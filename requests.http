@@ -1,64 +1,78 @@
 ### Variables
-@baseUrl = http://localhost:8080/api/client-requests
-@userId = 01a22e5f-204a-74fd-b015-af7ae1ca9b20
-@clientRequestId = 01a2435d-c6d2-7911-a7d0-b291740bb400
+@baseUrl = http://localhost:8081/api/client-requests
+
+### Login as client
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{"email": "client@spasalon.local", "password": "testPassword"}
+
+> {% client.global.set("token", response.body.token); %}
 
 ### Create a clientRequest → expect 201
 POST {{baseUrl}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Printer not working",
   "description": "The printer on floor 2 shows a paper jam error.",
-  "priority": "HIGH",
-  "createdById": "{{userId}}"
+  "priority": "HIGH"
 }
+
+> {% client.global.set("clientRequestId", response.body.id); %}
 
 ### Create with empty title → expect 400
 POST {{baseUrl}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "",
   "description": "Test",
-  "priority": "LOW",
-  "createdById": "{{userId}}"
+  "priority": "LOW"
 }
 
 ### Get all → expect 200
 GET {{baseUrl}}
+Authorization: Bearer {{token}}
 
 ### Get one → expect 200 (paste an id from the create response)
-GET {{baseUrl}}/c441703f-9cb2-48ab-8b91-57b99fe514fc
+GET {{baseUrl}}/{{clientRequestId}}
+Authorization: Bearer {{token}}
 
 ### Get a non-existing clientRequest → expect 404
 GET {{baseUrl}}/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
 
 ### Change only the priority → expect 200, other fields unchanged
-PATCH {{baseUrl}}/c441703f-9cb2-48ab-8b91-57b99fe514fc
+PATCH {{baseUrl}}/{{clientRequestId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "priority": "URGENT"
 }
 
 ### Delete → expect 204
-DELETE {{baseUrl}}/c441703f-9cb2-48ab-8b91-57b99fe514fc
+DELETE {{baseUrl}}/{{clientRequestId}}
+Authorization: Bearer {{token}}
 
 ### Create with invalid priority → expect 400
 POST {{baseUrl}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Invalid priority test",
   "description": "Priority value does not exist",
-  "priority": "SUPER",
-  "createdById": "{{userId}}"
+  "priority": "SUPER"
 }
 
 ### PATCH with empty description → expect 400
-PATCH {{baseUrl}}/876f1573-4719-415a-93c8-63b10ef2f646
+PATCH {{baseUrl}}/{{clientRequestId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "description": ""
@@ -66,25 +80,32 @@ Content-Type: application/json
 
 ### GET with pagination and sorting → expect 200
 GET {{baseUrl}}?priority=HIGH&page=0&size=5&sort=createdAt,desc
+Authorization: Bearer {{token}}
 
 ### Filter by status → expect 200, only OPEN clientRequests, totalElements about 200
 GET {{baseUrl}}?status=OPEN
+Authorization: Bearer {{token}}
 
 ### Filter by status and priority → expect 200
 GET {{baseUrl}}?status=OPEN&priority=HIGH
+Authorization: Bearer {{token}}
 
 ### Page size above the maximum → expect 200 with size 100, not 500
 GET {{baseUrl}}?size=500
+Authorization: Bearer {{token}}
 
 ### Sort by a field that doesn't exist → expect 400, errors.sort
 GET {{baseUrl}}?sort=doesNotExist,asc
+Authorization: Bearer {{token}}
 
 ### Invalid status value in the filter → expect 400
 GET {{baseUrl}}?status=WRONG
+Authorization: Bearer {{token}}
 
 ### Valid status change OPEN → IN_PROGRESS → expect 200, status IN_PROGRESS
 PATCH {{baseUrl}}/{{clientRequestId}}/status
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "status": "IN_PROGRESS"
@@ -93,6 +114,7 @@ Content-Type: application/json
 ### Invalid status change IN_PROGRESS → CLOSED → expect 409
 PATCH {{baseUrl}}/{{clientRequestId}}/status
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "status": "CLOSED"
@@ -101,5 +123,6 @@ Content-Type: application/json
 ### Missing status in the body → expect 400
 PATCH {{baseUrl}}/{{clientRequestId}}/status
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {}
