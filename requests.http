@@ -54,10 +54,6 @@ Authorization: Bearer {{token}}
   "priority": "URGENT"
 }
 
-### Delete → expect 204
-DELETE {{baseUrl}}/{{clientRequestId}}
-Authorization: Bearer {{token}}
-
 ### Create with invalid priority → expect 400
 POST {{baseUrl}}
 Content-Type: application/json
@@ -126,3 +122,7 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {}
+
+### Delete → expect 204
+DELETE {{baseUrl}}/{{clientRequestId}}
+Authorization: Bearer {{token}}

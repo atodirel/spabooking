@@ -1,3 +1,5 @@
+![CI](https://github.com/atodirel/spabooking/actions/workflows/ci.yml/badge.svg)
+
 # SpaBooking AI
 
 A booking backend for a spa salon, built with Spring Boot. Clients book treatments with available staff, the system prevents double bookings, and an AI receptionist answers client messages in Romanian, Russian and English, suggesting free time slots.
