@@ -52,9 +52,7 @@ public class ClientRequestService {
 
     @Transactional(readOnly = true)
     public RequestResponse getById(UUID id, String userEmail) {
-        findClientRequestForUser(id , userEmail, false);
-
-        ClientRequest clientRequest = findClientRequest(id);
+        ClientRequest clientRequest = findClientRequestForUser(id , userEmail, false);
         return RequestResponse.from(clientRequest);
     }
 
