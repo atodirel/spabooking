@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -30,8 +31,8 @@ public class ClientRequestController {
     private final ClientRequestService clientRequestService;
 
     @GetMapping("/{id}")
-    public RequestResponse getById(@PathVariable UUID id) {
-        return clientRequestService.getById(id);
+    public RequestResponse getById(@PathVariable UUID id, Authentication authentication) {
+        return clientRequestService.getById(id, authentication.getName());
     }
 
     @PostMapping
@@ -45,19 +46,24 @@ public class ClientRequestController {
     }
 
     @PatchMapping("/{id}")
-    public RequestResponse updateClientRequest(@PathVariable UUID id, @Valid @RequestBody UpdateRequestDto updateRequest) {
-        return clientRequestService.update(id, updateRequest);
+    public RequestResponse updateClientRequest(@PathVariable UUID id,
+                                               @Valid @RequestBody UpdateRequestDto updateRequest,
+                                               Authentication authentication) {
+        return clientRequestService.update(id, updateRequest, authentication.getName());
     }
 
     @PatchMapping("/{id}/status")
-    public RequestResponse updateClientRequestStatus(@PathVariable UUID id, @Valid @RequestBody UpdateRequestStatusDto updateRequest) {
+    @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
+    public RequestResponse updateClientRequestStatus(@PathVariable UUID id,
+                                                     @Valid @RequestBody UpdateRequestStatusDto updateRequest) {
         return clientRequestService.changeStatus(id, updateRequest.status());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteClientRequest(@PathVariable UUID id) {
-        clientRequestService.delete(id);
+    public void deleteClientRequest(@PathVariable UUID id,
+                                    Authentication authentication) {
+        clientRequestService.delete(id, authentication.getName());
     }
 
     @GetMapping
