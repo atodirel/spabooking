@@ -5,10 +5,7 @@ import com.atodirel.spabooking.dto.PageResponse;
 import com.atodirel.spabooking.dto.RequestResponse;
 import com.atodirel.spabooking.dto.UpdateRequestDto;
 import com.atodirel.spabooking.exception.ResourceNotFoundException;
-import com.atodirel.spabooking.model.Priority;
-import com.atodirel.spabooking.model.ClientRequest;
-import com.atodirel.spabooking.model.RequestStatus;
-import com.atodirel.spabooking.model.User;
+import com.atodirel.spabooking.model.*;
 import com.atodirel.spabooking.repository.ClientRequestRepository;
 import com.atodirel.spabooking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +24,11 @@ import static com.atodirel.spabooking.repository.ClientRequestSpecifications.has
  * @author atodirel
  * @since 11/30/2026
  */
+
+//Read one: (GET /{id})             author, staff, admin	-> 404
+//Edit, Delete (PATCH /{id})        author, admin           -> 404
+//Change status (PATCH /{id}/status)	staff, admin        -> 403
+
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -35,9 +37,9 @@ public class ClientRequestService {
     private final UserRepository userRepository;
     private final ClientRequestRepository clientRequestRepository;
 
-    public RequestResponse create(String clientEmail, CreateRequestDto request) {
-        User user = userRepository.findByEmail(clientEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("User", "email", clientEmail));
+    public RequestResponse create(String userEmail, CreateRequestDto request) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "email", userEmail));
 
         ClientRequest clientRequest = new ClientRequest(
                 request.title(),
@@ -49,13 +51,15 @@ public class ClientRequestService {
     }
 
     @Transactional(readOnly = true)
-    public RequestResponse getById(UUID id) {
+    public RequestResponse getById(UUID id, String userEmail) {
+        findClientRequestForUser(id , userEmail, false);
+
         ClientRequest clientRequest = findClientRequest(id);
         return RequestResponse.from(clientRequest);
     }
 
-    public RequestResponse update(UUID clientRequestId, UpdateRequestDto updateRequest) {
-        ClientRequest updatedClientRequest = findClientRequest(clientRequestId);
+    public RequestResponse update(UUID clientRequestId, UpdateRequestDto updateRequest, String userEmail) {
+        ClientRequest updatedClientRequest = findClientRequestForUser(clientRequestId, userEmail, true);
 
         if (updateRequest.title() != null) {
             updatedClientRequest.setTitle(updateRequest.title());
@@ -69,8 +73,8 @@ public class ClientRequestService {
         return RequestResponse.from(updatedClientRequest);
     }
 
-    public void delete(UUID id) {
-        ClientRequest clientRequest = findClientRequest(id);
+    public void delete(UUID id, String userEmail) {
+        ClientRequest clientRequest = findClientRequestForUser(id, userEmail, true);
         clientRequestRepository.delete(clientRequest);
     }
 
@@ -90,4 +94,25 @@ public class ClientRequestService {
     private ClientRequest findClientRequest(UUID id) {
         return clientRequestRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Client request", id));
     }
+
+    private ClientRequest findClientRequestForUser(UUID id, String userEmail, boolean forEditing) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "email", userEmail));
+
+        return clientRequestRepository.findById(id)
+                .filter(clientRequest -> {
+                    if (forEditing) {
+                        // Editing rules: only author or admin can edit
+                        return clientRequest.getCreatedBy().getEmail().equals(userEmail)
+                                || user.getRole() == Role.ADMIN;
+                    } else {
+                        // Reading rules: author, staff, or admin can read
+                        return clientRequest.getCreatedBy().getEmail().equals(userEmail)
+                                || user.getRole() == Role.STAFF
+                                || user.getRole() == Role.ADMIN;
+                    }
+                })
+                .orElseThrow(() -> new ResourceNotFoundException("Client request", id));
+    }
+
 }
