@@ -66,7 +66,6 @@ public class ClientRequestSecurityTest {
                 .andExpect(status().isNotFound());
     }
 
-    //another client reads someone's request: 404;
     @Test
     void forbiddenReadByOtherClient() throws Exception {
         mockMvc.perform(MockMvcRequestBuilders.get("/api/client-requests")
