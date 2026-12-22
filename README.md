@@ -43,6 +43,16 @@ A booking backend for a spa salon, built with Spring Boot. Clients log in, book 
 
 Spring Boot starts PostgreSQL from `compose.yaml`, Flyway creates the schema, and the `dev` profile adds test data. The API runs on **http://localhost:8081**.
 
+### Run everything in Docker
+
+Only Docker is needed, no local Java:
+
+```bash
+docker compose --profile app up --build
+```
+
+This builds the application image and starts it with PostgreSQL. The API runs on http://localhost:8081, with the same dev users.
+
 ### Dev users
 
 Created by the `dev` profile only. These are local test credentials, not real ones.
